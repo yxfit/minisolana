@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Little Solana Miner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#030306;--card:#0d0b16;--line:#271b42;--text:#f4f1fb;--muted:#8f89a3;--gold:#b98aff;--green:#14f195;--grad:linear-gradient(90deg,#9945ff,#14f195);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050505}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0,#1a0f33,var(--bg) 55%);color:var(--text);font-family:Manrope,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;gap:10px}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#4cb7ff,#1c7be0);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.who b{display:block;font-size:17px}.who small{color:var(--muted);font-size:13px}
+.pill{display:flex;flex-direction:column;align-items:flex-end;border:1px solid var(--line);border-radius:999px;padding:7px 16px;background:#0b0b0b}
+.pill small{color:var(--muted);font-size:10px;letter-spacing:.12em}
+.pill b{font-size:16px;color:var(--gold);white-space:nowrap}
+main{flex:1;overflow-y:auto;padding:6px 16px 18px}
+.tab[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
+.card h3{margin:0 0 6px;font-size:18px}
+.muted{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;margin-top:14px;font:inherit;font-weight:800;font-size:16px;color:#07030f;background:var(--grad);cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{background:#1c1a17;color:var(--muted);cursor:default}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600}
+.btn:focus-visible,nav button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ring{position:relative;width:min(66vw,260px);aspect-ratio:1;margin:10px auto 0}
+.ring svg{width:100%;height:100%}
+.ring .prog{transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .5s linear}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.mid b{font-size:22px;font-weight:800;margin-top:6px}
+.logo{width:34%;display:block}
+.lt{margin-top:4px;font-weight:800;font-size:20px;line-height:1;background:linear-gradient(90deg,#9945ff,#14f195);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ls{font-size:10px;letter-spacing:.35em;color:var(--text);margin-top:3px;padding-left:.35em}.mid span{font-size:13px;color:var(--muted);margin-top:4px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.row b.g{color:var(--green)}.row b.y{color:var(--gold)}
+.bar{height:10px;border-radius:6px;background:#16122a;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:6px;transition:width .5s}
+.bar.y i{background:var(--gold)}
+h1{font-size:34px;margin:18px 0 4px;text-align:center;letter-spacing:-1px}
+.center{text-align:center}
+.big{font-size:44px;font-weight:800;margin:6px 0;color:var(--gold)}
+.big.w{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px;text-align:center}
+.stat b{display:block;font-size:24px}.stat small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.field{width:100%;background:#0a0a0a;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:13px;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.steps{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4}
+.steps span{flex:none;width:28px;height:28px;border-radius:50%;background:#1f1535;color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.pw{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;padding:8px 0 10px}
+.pw img{height:24px;width:auto;display:block}
+.wl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.wl button{background:#0a0812;border:1px solid var(--line);border-radius:16px;padding:12px 4px;color:var(--text);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.wl button.on{border-color:var(--green)}
+.wl button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.wl img{width:44px;height:44px;border-radius:12px;display:block}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#070707;padding-bottom:6px}
+nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:10px 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav button.on{color:var(--text)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header>
+  <div class="who"><div class="av">M</div><div><b>Miner</b><small>Little solana miner</small></div></div>
+  <div class="pill"><small>BALANCE</small><b id="hb">0</b></div>
+</header>
+<main>
+  <section class="tab" id="t-home">
+    <div class="ring">
+      <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945ff"/><stop offset="0.55" stop-color="#00c2ff"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs>
+        <circle cx="100" cy="100" r="92" fill="none" stroke="#17122a" stroke-width="10"/>
+        <circle class="prog" id="fg" cx="100" cy="100" r="92" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="578.05" stroke-dashoffset="578.05"/>
+        <circle cx="100" cy="100" r="76" fill="#07050d" stroke="#271b42" stroke-width="2"/></svg>
+      <div class="mid">
+        <svg class="logo" viewBox="0 0 100 78" aria-hidden="true"><defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="100" y2="0"><stop offset="0" stop-color="#9945ff"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs><path fill="url(#sg)" d="M18 4H96L82 22H4Z M4 30H82L96 48H18Z M18 56H96L82 74H4Z"/></svg>
+        <div class="lt">little</div><div class="ls">SOLANA</div>
+        <b id="big"></b><span id="sub"></span></div>
+    </div>
+    <div class="card center" id="st">
+      <h3 id="sth"></h3><p class="muted" id="stp"></p>
+      <button class="btn" id="dly"></button>
+    </div>
+    <div class="card"><div class="row"><span class="muted">Mined today</span><b class="g" id="md">0 / 52</b></div><div class="bar"><i id="mdb"></i></div></div>
+    <div class="card"><div class="row"><h3>Withdrawal goal</h3><b class="muted" style="font-size:14px">100 little solana</b></div>
+      <div class="row" style="margin-top:8px"><span class="muted">Balance</span><span class="muted" id="gl">0 / 100</span></div>
+      <div class="bar y"><i id="glb"></i></div>
+      <button class="btn ghost" data-go="refer">Invite a friend +8.04</button></div>
+  </section>
+
+  <section class="tab" id="t-tasks" hidden>
+    <h1>Tasks</h1>
+    <div class="card center"><p class="muted">No tasks yet. New tasks will appear here.</p></div>
+  </section>
+
+  <section class="tab" id="t-refer" hidden>
+    <h1>Invite friends</h1>
+    <p class="muted center">Your link works forever. There is no cap.</p>
+    <div class="card center"><small class="muted">FOR EVERY FRIEND</small><div class="big">+8.04 <span style="font-size:28px">little solana</span></div></div>
+    <div class="stats">
+      <div class="stat"><b id="rf">0</b><small>FRIENDS</small></div>
+      <div class="stat"><b>0</b><small>PENDING</small></div>
+      <div class="stat"><b id="re">0</b><small>EARNED</small></div>
+    </div>
+    <div class="card"><small class="muted">YOUR INVITE LINK</small>
+      <input class="field" id="lnk" readonly aria-label="Invite link">
+      <div class="two"><button class="btn ghost" id="cp">Copy</button><a class="btn" id="sh" target="_blank" rel="noopener">Share invite</a></div>
+      <p class="muted" id="cpmsg" style="margin-top:10px"></p></div>
+    <div class="card"><small class="muted">HOW IT WORKS</small>
+      <ul class="steps"><li><span>1</span>Send your link to a friend.</li><li><span>2</span>They open the bot with your link.</li><li><span>3</span>Then 8.04 little solana is added to your balance.</li></ul></div>
+    <div class="card"><small class="muted">YOUR FRIENDS</small><p class="muted" id="fl" style="margin-top:10px">No friends yet.</p></div>
+  </section>
+
+  <section class="tab" id="t-wallet" hidden>
+    <div class="card center"><small class="muted">TOTAL BALANCE</small>
+      <div class="big w" id="wb">0</div><div class="muted">little solana</div>
+      <div class="row" style="margin-top:14px;justify-content:center;gap:6px"><span class="muted">=</span><b class="g" id="ws">0.00 sola</b></div>
+      <p class="muted" style="margin-top:16px">Choose a wallet</p>
+      <div class="wl">
+        <button data-w="tg"><img alt="" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCABgAGADASIAAhEBAxEB/8QAHQAAAQUBAQEBAAAAAAAAAAAABgAEBQcIAwIJAf/EADwQAAEDAwIEAwUDCgcAAAAAAAECAwQABREGIQcSMUEiUXEIEzJhgjNigRQWN0JSdHWRobEVIyQ4crTB/8QAHAEAAgIDAQEAAAAAAAAAAAAABQYABAIDBwgB/8QANxEAAQIEBAEJBQkBAAAAAAAAAQIEAAMFEQYhMWFBEiIyUXGBocHRBxUjM3I0QlJzgpGx4fBi/9oADAMBAAIRAxEAPwAwuMnGd6FbhL3O9Slyf670LSnCt0jNehWUgWvHm95ON7RyWsrVkmvNKlRWBcKlSpVIkKlSpVIkKvSFlCsivNKpEict8s7b0VW6V03oAiuFDoGdqKba/wBN6FPZAteCjOcbwwubm5ofJyompq553qEq62FkRTcnnR0jx35ctqLFZW8+6sNtttp5lLUTgADuSan9TaE1Zo5mM7qOzOwm5P2SytK0k4yUkpJwrHY064X78ZtMfxFr+9bD13pGJrbQk2wSuVC3U87DxH2Tqd0K/nsfkSKWK9iVVKeyZJSDLULqPHW2XZrvDTQMMJqzGdPSoiYk2SOByvn26bRg+ie6cPNZ2XSjOpLpYJEe2uhJDyiklAV8JWkHmTnI6gdRU3ww0lEncc4mndUcsZUR5wuRHR9s61uGvxIz8wk+dbFutqhXqxSrRcWUvRJTSmXUHukjB/HyPnWnEGLDTHEqTKSFAgFR2P4d98xG/DuEfejabOmqKSCUpH/Q/FtplkY+fFE8Ph5rO4aNc1VDsEh20oSpZfBTlSU/EpKM8ykjB3A7Gnc3QpsvGVrRN+miJHVMQyZqhgKZWfC4PUbeQOc9K2zCgQ7faWLbDjoaisNJZbaSNkoAwB/KssRYr93pklsArl865vbk7bnw4iMcN4S95LnJdKKeRzbC1+VvsPHgY+elKrA4waEOhuITzMVoptU7MmEeyQT4m/pJx6FNV/TSydy3khDiUeaoX/3ZpCm9ZzGc9beaLKSbf7tj9ScKBogtjnTeh6pu2H4ayci6YxbGyo93NHWoE7HFFVyZ67UMvI5HSKxaqumMnSbKgp4X/pm0x/EWv71uftWGOF/6ZtMfxFr+9bnHSuXe0L7ZK+nzMdW9nP2Ob9XkIzv7QOj5VpvUHiXYOZh9t1tEtbY3bcSR7p7+gSfp86uHQGsIuuNBwr6xyodWn3clkH7J5Oyk+ncfIipq72qDfLFLtFyZD0SU0pl1B7pIxt5HuD51nPgxKnaG48Xfh7MfLjD6nGhnYFxscyFgduZvP9PKhsoiq0pUtXzW4uD1o4j9PoIKTUmkVZM1PynBsR1L4H9XrBt7QOgvzi0aNTW9jmuNpSVOBI8TsfqoeqfiHy5vOpfgnr388+H6I05/nu1sCY8kk7uJx4HfxAwfmk+dWWpKVoKFpCkkYIIyCKy4iMvhD7VEaHAWUWm5OISG+3uH1cvKf+Cxt8kjzqU1QqlPXT19OWCtB2+8nv1H9R8qiTSqjLqKPlzCETBv91Xr/cXZxW0M3rvh7Jt7SE/4jH/1EFZ7OAfDnyUMpPqD2rErjbjLy2nUKbcQopUhQwUkbEEeYr6JdRWT/aI0axYNdMahgoCI14CluoHRL6ccx+oEH15qMYDrBRMNPmHJWae3iO8Z928BvaBRRMlCoyxmnJXZwPccu/aKb71PWxG6ahWUFboFE1tZ6bV0t0qyY5e1TdV4lLjG67UKT4xCiQOlWLcInXahedCznahbJzBJ43iB0/dnLBq22XttBUuDKbkcv7XKoEj8RkVvi23GHdrPGudveS9FktJeacT0UlQyDWA5URSVEpFX/wCzjrslD2grm94k80i3lR7dXGh6fEPq8qX8cUsumyXsrWXr9J9P4vDNgOrBo6Uym9GZp9Q9f5tGh6zRcAE+3czy7Zkt5x+6VpftWaLj/vuY/eWv+pSXhfpOvyV+UO2K+i0/OR5xpb9Wsv6wlo4h+1narbaT76Pb3mYy3UbghlZcdVnyByn1Hzq2+MmvPzI4eufkbwTdrhmPDAO6NvG59IP8ymhv2etBmy6VXq64tET7onDAWPE3HzkH1WfF6BNbKMkU5nNqkzUgoQOsnU9g9RGutqNSeyqVL0SQtZ6gNB2n0i6h0rMntMaliTtQ2rTEVQW7ASuRJI/VU4AEp9eUE/UKvrW2q4ei9ETr/LwssowyznBedOyED1PXyAJ7ViSQ9OvN6k3W5PF+XKdU864f1lKOT+H/AJRDA1LMxwX6+ijIbkjyB8RA7HlWEpuGEvpLzOyQfMjwMcoEUkgkdaK7dG6bUygQsY2ongRMY2roD1zHOGbfSCCdC6+GhqbB67VY8yEFAkDND8y39fDS20eQwuml4rmXAznw0wiKnWa9xbtbXSzLiupeacHZQORn5diPImjmVbuvhqIkW3r4aPynaVJKVZgwDmNVJUFJyIjWOkNSxNXaNhX2IAkPo/zGs5LTg2Wg+hz+GD3qhLrhn25W5DqkoaQ+2pS1HASBEyST5DFRuiNcXrQf5UzCjMy4kghao7yikJWBjmSR02wD54HlQxf51y1FqqZf5ygmXKUSv3WUhKeXl5R3xy7UqUugLaOnAB+GtCkg8edbht4w4VXESHjRtcfFQtKlDhzb8d/CO+qtXW/X/G+Lcr8t5Gmm5KIyEp6pjBW6iO3MfEruAfkK2KylpEZtLCUBoJAQEfCE42xjtisOi2D9n+lWhaOK2qrZoZGnWmY61tNe4ZnLKveNoxgbdCQNgfkOtbMR0NTqVIls9EDk2Jyt19vX1xrw1iBLSbPmPRdUw8q4Gd+rs6uAhnxu1arVOtE2KE7zW21KKDynZ1/otXzCfhH1edAMSBgjw1JsW4k5IJJ6k9TUvFt/Tw0cbCWxbJbStEj9zxPfC+7VNfuVuZuqj+w4DuENIUHBG1EsCF02r1DgdPDRBDhhIBIwKFu3l4INWlokiARg00fhpcBKRTulQNKinMQaUkHWB2Tbsk+Got+29fDRopCVDcVwchNr6VclvCnWKcxoFaQCOWz7tcDbN/ho5XbQegBribZ92rqahvFRTGAwWzf4a7t2z7tFgtn3a7ItoHUYqKqG8RLCBtm27jw1Kxrd08NTDcJtHWu6UJSNhVKa8KtIty2gTrDZiGlsAkU7AAGBSpVTUoqzMW0pCdI//9k=">Telegram Wallet</button>
+        <button data-w="trust"><img alt="" src="data:image/jpeg;base64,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">Trust Wallet</button>
+        <button data-w="keeper"><img alt="" src="data:image/jpeg;base64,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">Keeper Wallet</button>
+      </div>
+      <p class="muted" id="wlm" style="margin-top:10px"></p>
+      <input class="field" id="addr" placeholder="Solana wallet address" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Solana wallet address">
+      <p class="muted" id="addrm" style="margin-top:8px"></p>
+      <button class="btn" id="wd">Withdraw</button>
+      <p class="muted" style="margin-top:10px">Minimum 100 little solana (1 sola)</p>
+      <p class="muted" id="wdm" style="margin-top:6px;color:var(--gold)"></p></div>
+    <div class="card"><h3>Rate</h3><p class="muted">100 little solana = 1 sola</p></div>
+  </section>
+</main>
+<div class="pw"><img src="data:image/png;base64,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" alt="Trust Wallet"><span>Powered by Trust Wallet</span></div>
+<nav>
+  <button class="on" data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-go="tasks"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 12l2 2 4-4"/></svg>Tasks</button>
+  <button data-go="refer"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5"/></svg>Refer</button>
+  <button data-go="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Wallet</button>
+</nav>
+<script>
+(function(){
+  var S={bal:0,mine:null,claimed:'',uid:'',refs:0,addr:'',wallet:'',boostUntil:0,lastReward:0};
+  try{var r=localStorage.getItem('tapcoin');if(r){var o=JSON.parse(r);if(o&&typeof o.bal==='number'){S.bal=o.bal;S.mine=o.mine||null;S.claimed=o.claimed||'';S.uid=o.uid||'';S.refs=o.refs||0;S.addr=o.addr||'';S.wallet=o.wallet||'';S.boostUntil=o.boostUntil||0;S.lastReward=o.lastReward||0}}}catch(e){}
+  if(!S.uid)S.uid=Math.random().toString(36).slice(2,10);
+  var $=function(i){return document.getElementById(i)};
+  var REWARD=52,REF_REWARD=8.04,GOAL=100,HOUR=3600000,MINE_MS=3*HOUR,OPEN_H=15,C=578.05,BOOST_REWARD=80,BOOST_MS=2*HOUR,BOOST_DAYS=3,BOOST_PRICE=6;
+  var BOT='littleSOLANAbot';
+  function save(){try{localStorage.setItem('tapcoin',JSON.stringify(S))}catch(e){}}
+  function fmtN(n){n=Math.round(n*100)/100;return (n%1?n.toFixed(2):String(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+  function cycleId(){return new Date(Date.now()-OPEN_H*HOUR).toISOString().slice(0,10)}
+  function nextOpen(){return Date.parse(cycleId()+'T15:00:00Z')+24*HOUR}
+  function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(function(v){return v<10?'0'+v:v}).join(':')}
+  function go(name){
+    ['home','tasks','refer','wallet'].forEach(function(n){$('t-'+n).hidden=n!==name});
+    var bs=document.querySelectorAll('nav button');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-go')===name?'on':'';
+    document.querySelector('main').scrollTop=0;
+  }
+  var gs=document.querySelectorAll('[data-go]');
+  for(var i=0;i<gs.length;i++)gs[i].addEventListener('click',function(){go(this.getAttribute('data-go'))});
+
+  function render(){
+    var now=Date.now(),b=$('dly'),mode='start',frac=0,mined=0,on=now<(S.boostUntil||0),D=on?BOOST_MS:MINE_MS,R=on?BOOST_REWARD:REWARD;
+    if(S.mine&&S.mine.cycle!==S.claimed){
+      D=S.mine.dur||MINE_MS;R=S.mine.reward||REWARD;var left=S.mine.start+D-now;
+      if(left<=0){mode='claim';frac=1;mined=R}else{mode='run';frac=1-left/D;mined=Math.floor(frac*R)}
+    }else if(S.claimed===cycleId()){mode='done';R=S.lastReward||REWARD;mined=R}
+    b.dataset.m=mode;b.disabled=mode==='run';
+    if(mode==='start'){$('big').textContent='';$('sub').textContent='mining ready';$('sth').textContent='Mining ready';$('stp').textContent='Start mining and claim '+R+' little solana in '+(D/HOUR)+' hours.';b.textContent='Start mining'}
+    if(mode==='run'){$('big').textContent=fmt(S.mine.start+D-now);$('sub').textContent='time left';$('sth').textContent='Mining in progress';$('stp').textContent='You can claim your coins when the timer ends.';b.textContent='Mining...'}
+    if(mode==='claim'){$('big').textContent='';$('sub').textContent=R+' ready';$('sth').textContent='Mining complete';$('stp').textContent='Your coins are ready.';b.textContent='Claim '+R+' little solana'}
+    if(mode==='done'){$('big').textContent=fmt(nextOpen()-now);$('sub').textContent='next mining';$('sth').textContent='Daily limit reached';$('stp').textContent='You mined your full '+R+' little solana today. Mining reopens at 15:00 UTC.';b.textContent='Invite a friend +8.04'}
+    $('fg').style.strokeDashoffset=C*(1-frac);
+    $('md').textContent=mined+' / '+R;$('mdb').style.width=(mined/R*100)+'%';
+    $('hb').textContent=fmtN(S.bal)+' little solana';
+    $('gl').textContent=fmtN(S.bal)+' / '+GOAL;$('glb').style.width=Math.min(100,S.bal/GOAL*100)+'%';
+    $('rf').textContent=S.refs;$('re').textContent=fmtN(S.refs*REF_REWARD);
+    $('fl').textContent=S.refs?S.refs+' friends joined.':'No friends yet.';
+    $('wb').textContent=fmtN(S.bal);$('ws').textContent=(S.bal/100).toFixed(2)+' sola';
+    var wopen=now>=WD_OPEN;$('wd').textContent=wopen?'Withdraw':'Withdrawals closed';$('wd').disabled=!wopen||S.bal<GOAL||!okAddr(S.addr);
+    if(!wopen)$('wdm').textContent='Withdrawals open on February 6, 2027. Days left: '+Math.ceil((WD_OPEN-now)/86400000)+'.';
+  }
+  $('dly').onclick=function(){
+    var m=this.dataset.m;
+    if(m==='start'){var bo=Date.now()<(S.boostUntil||0);S.mine={cycle:cycleId(),start:Date.now(),dur:bo?BOOST_MS:MINE_MS,reward:bo?BOOST_REWARD:REWARD}}
+    else if(m==='claim'){var rw=S.mine.reward||REWARD;S.bal=Math.round((S.bal+rw)*100)/100;S.lastReward=rw;S.claimed=S.mine.cycle;S.mine=null}
+    else if(m==='done'){go('refer')}
+    save();render();
+  };
+  var WD_OPEN=Date.parse('2027-02-06T00:00:00Z');
+  var WL={tg:['Telegram Wallet','https://t.me/wallet'],trust:['Trust Wallet','https://trustwallet.com'],keeper:['Keeper Wallet','https://tonkeeper.com']};
+  function wlRender(){
+    var bs=document.querySelectorAll('.wl button');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-w')===S.wallet?'on':'';
+    var m=$('wlm'),w=WL[S.wallet];
+    if(w){m.innerHTML=w[0]+' selected. Copy your Solana address from that wallet and paste it below. <a style="color:var(--green)" target="_blank" rel="noopener" href="'+w[1]+'">Open wallet</a>'}
+    else{m.textContent='Choose a wallet to get your Solana address.'}
+  }
+  var wb=document.querySelectorAll('.wl button');
+  for(var j=0;j<wb.length;j++)wb[j].addEventListener('click',function(){S.wallet=this.getAttribute('data-w');save();wlRender()});
+  wlRender();
+  function okAddr(a){return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)}
+  function addrMsg(){
+    var m=$('addrm'),a=S.addr;
+    if(!a){m.textContent=''}
+    else if(okAddr(a)){m.innerHTML='Address looks valid. <a style="color:var(--green)" target="_blank" rel="noopener" href="https://solscan.io/account/'+a+'">View on Solscan</a>'}
+    else{m.textContent='Invalid Solana address.'}
+  }
+  $('addr').value=S.addr;addrMsg();
+  $('addr').oninput=function(){S.addr=this.value.trim();save();addrMsg();render()};
+  $('wd').onclick=function(){$('wdm').textContent='Withdrawals are processed through your server. No server is connected yet.'};
+  /* Referral crediting must happen on your server: when a friend opens the bot, the server updates the balance (or calls this function) */
+  window.creditReferral=function(){S.bal=Math.round((S.bal+REF_REWARD)*100)/100;S.refs++;save();render()};
+  var link='https://t.me/'+BOT+'/projectapp';
+  $('lnk').value=link;
+  $('sh').href='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Join Little Solana mining!');
+  $('cp').onclick=function(){
+    var ok=false;try{$('lnk').select();ok=document.execCommand('copy')}catch(e){}
+    $('cpmsg').textContent=ok?'Copied':'Copy the link manually';
+  };
+  setInterval(render,1000);setInterval(save,3000);
+  render();
+})();
+</script>
+</body>
+</html>
